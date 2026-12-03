@@ -1,10 +1,16 @@
 # RaceCar Controller
 
-An iPhone app that drives Anki Overdrive cars. Built to get these cars racing again after the official app stopped being supported.
+A web page and iPhone app that drive Anki Overdrive cars. Built to get these cars racing again after the official app stopped being supported.
 
 > This is an unofficial app, not affiliated with Anki or Digital Dream Labs. Anki and Overdrive are trademarks of their respective owners.
 
 ![App screenshot](docs/screenshot.png)
+
+## Play in your browser (no install)
+
+**https://gogobarry.github.io/racecar-controller/play/**
+
+Works in Chrome or Edge on Windows, Mac, Android and Chromebook. On iPhone, use the Bluefy browser or install the app below.
 
 ## Features
 - Connect several cars over Bluetooth
@@ -14,7 +20,7 @@ An iPhone app that drives Anki Overdrive cars. Built to get these cars racing ag
 - 3-2-1 countdown race start and Stop All
 - Battery voltage
 
-## Install (Mac required)
+## iPhone app install (Mac required)
 
 This app isn't on the App Store, so you install it on your iPhone with Xcode on a Mac.
 

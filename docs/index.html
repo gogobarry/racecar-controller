@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaceCar Controller</title>
+<meta name="description" content="A free iPhone app that gets your Anki Overdrive cars racing again">
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #141821; --line: #252b38; --text: #eef0f5; --dim: #9aa1b2;
+    --accent: #3b82f6; --accent2: #22d3ee; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, sans-serif; }
+  a { color: var(--accent2); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(11,13,18,.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  nav .logo { font-weight: 800; letter-spacing: -.02em; display: flex; gap: 8px; align-items: center; }
+  nav .logo span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); font-size: 15px; }
+  nav .links a { color: var(--dim); text-decoration: none; margin-left: 18px; font-size: 14px; }
+  nav .links a:hover { color: var(--text); }
+
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 72px 0 56px; }
+  .tag { display: inline-block; font-size: 13px; color: var(--accent2); border: 1px solid #164e63;
+    background: #082f3a; padding: 3px 10px; border-radius: 99px; margin-bottom: 16px; }
+  h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -.03em; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--dim); font-size: 18px; margin: 0 0 28px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none;
+    border: 1px solid var(--line); color: var(--text); background: var(--panel); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .phone { justify-self: center; width: min(300px, 80vw); border-radius: 44px; padding: 10px;
+    background: #1b1f29; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(59,130,246,.25); }
+  .phone img { display: block; width: 100%; border-radius: 36px; }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.02em; }
+  .sub { color: var(--dim); margin: 0 0 32px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card .ic { font-size: 26px; margin-bottom: 8px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--dim); font-size: 15px; }
+
+  .steps { counter-reset: s; display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+  .steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px 16px 64px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 18px; top: 16px; width: 30px; height: 30px;
+    border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+  .steps b { display: block; margin-bottom: 2px; }
+  .steps span { color: var(--dim); font-size: 15px; }
+  code { background: #0a0c10; border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 14px; }
+  .note { margin-top: 20px; background: #2a1d07; border: 1px solid #6b4a12; color: #fcd9a0;
+    border-radius: 14px; padding: 14px 18px; font-size: 15px; }
+
+  .faq details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq p { color: var(--dim); margin: 10px 0 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--dim); font-size: 13px; }
+
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; padding: 40px 0; text-align: center; }
+    .btns { justify-content: center; }
+    .features { grid-template-columns: 1fr; }
+    nav .links a:not(:last-child) { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <div class="logo"><span>🏎️</span>RaceCar Controller</div>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/gogobarry/racecar-controller">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="tag">Free · Open source · iPhone</div>
+      <h1>Get your race cars<br><em>back on the track.</em></h1>
+      <p class="lead">The official app is gone, but your Anki Overdrive cars still work. Control speed, lanes, lights and lap times from one screen on your iPhone.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/gogobarry/racecar-controller/archive/refs/heads/main.zip">Download the app (ZIP)</a>
+        <a class="btn" href="#install">How to install</a>
+      </div>
+    </div>
+    <div class="phone"><img src="screenshot.png" alt="RaceCar Controller home screen"></div>
+  </div>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <p class="sub">Just what you need to race with your kids.</p>
+    <div class="features">
+      <div class="card"><div class="ic">📡</div><h3>Multiple cars</h3><p>Find cars over Bluetooth and connect several at once.</p></div>
+      <div class="card"><div class="ic">⚡</div><h3>Speed control</h3><p>Change speed with the slider or + / − buttons, and stop in one tap.</p></div>
+      <div class="card"><div class="ic">↔️</div><h3>Lane changes</h3><p>Switch between 4 lanes with a single button.</p></div>
+      <div class="card"><div class="ic">🏁</div><h3>Lap times</h3><p>Every time a car crosses the finish line, see laps, last lap and best lap.</p></div>
+      <div class="card"><div class="ic">🚦</div><h3>Race start</h3><p>A 3-2-1 countdown, then every car takes off together.</p></div>
+      <div class="card"><div class="ic">💡</div><h3>Lights &amp; battery</h3><p>Change the light color and check battery voltage.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>How to install</h2>
+    <p class="sub">It isn't on the App Store, so you install it with Xcode on a Mac. The first time takes about 15 minutes.</p>
+    <ol class="steps">
+      <li><b>Install Xcode</b><span>Get Xcode free from the Mac App Store.</span></li>
+      <li><b>Download the app</b><span>Click <b>Download the app (ZIP)</b> above and unzip it.</span></li>
+      <li><b>Open the project</b><span>Double-click <code>OverdriveApp.xcodeproj</code> to open it in Xcode.</span></li>
+      <li><b>Add your Apple ID</b><span>In Xcode → Settings → Accounts, click <b>+</b> and sign in with your Apple ID.</span></li>
+      <li><b>Set up signing</b><span>In the Signing &amp; Capabilities tab, set Team to your <b>(Personal Team)</b> and change the Bundle Identifier to something like <code>com.yourname.racecar</code>.</span></li>
+      <li><b>Connect your iPhone</b><span>Plug it into the Mac with a cable and tap <b>Trust</b> when the iPhone asks “Trust This Computer?”</span></li>
+      <li><b>Install</b><span>Pick your iPhone at the top of Xcode and press <b>▶</b>.</span></li>
+      <li><b>Allow it on the iPhone</b><span>Settings → Privacy &amp; Security → turn on <b>Developer Mode</b>. Then Settings → General → VPN &amp; Device Management → your Apple ID → <b>Trust</b>.</span></li>
+    </ol>
+    <div class="note">With a free Apple ID, <b>the app stops opening after 7 days.</b> Just plug the iPhone back in and press ▶ in Xcode again.</div>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>FAQ</h2>
+    <p class="sub">Stuck? Start here.</p>
+    <details><summary>My car doesn’t show up when I tap “Find Cars”</summary>
+      <p>Wake the car by setting it on the charger for a moment. A car that hasn’t been used in a while needs 15+ minutes of charging. Cars already connected to another phone or app won’t show up.</p></details>
+    <details><summary>It connects, but the car doesn’t move</summary>
+      <p>The car must be on the track — it reads the pattern printed on the track to drive. Try a speed of 300 or more.</p></details>
+    <details><summary>How long does charging take?</summary>
+      <p>8–10 minutes of charging gives about 20 minutes of driving. 4.1V or more is nearly full; 3.6V or less means it needs a charge.</p></details>
+    <details><summary>Can I install it without a Mac?</summary>
+      <p>Not yet — you need a Mac with Xcode. A friend with a Mac can install it on your iPhone for you.</p></details>
+    <details><summary>Does it collect any data?</summary>
+      <p>No. The app only talks to your cars over Bluetooth and doesn’t store or send any information.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    RaceCar Controller is an unofficial open-source app, not affiliated with Anki or Digital Dream Labs. Anki and Overdrive are trademarks of their respective owners.
+  </div>
+</footer>
+</body>
+</html>

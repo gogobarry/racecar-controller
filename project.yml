@@ -1,0 +1,28 @@
+name: OverdriveApp
+options:
+  bundleIdPrefix: com.jay
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  OverdriveApp:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: RaceCar
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSBluetoothAlwaysUsageDescription: RaceCar uses Bluetooth to connect to and drive your cars.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jay6gvsx.overdrivecontroller
+        DEVELOPMENT_TEAM: 6GVSX62TQS
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic

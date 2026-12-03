@@ -68,9 +68,49 @@
   .actions { display: flex; gap: 8px; margin-top: 12px; }
   .actions button { flex: 1; font-size: 14px; padding: 10px; }
 
-  .dock { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(11,13,18,.9); backdrop-filter: blur(10px);
-    border-top: 1px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); display: none; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(11,13,18,.94); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); display: none;
+    user-select: none; -webkit-user-select: none; }
   .dock .in { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  body.driving main { padding-bottom: 330px; }
+
+  /* thumbstick drive pad */
+  .pad { max-width: 980px; margin: 0 auto 12px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  .stick { position: relative; width: 176px; height: 176px; border-radius: 50%; touch-action: none; cursor: grab;
+    background: radial-gradient(circle at 50% 50%, #1d2330 0 55%, #151a24 56% 100%);
+    border: 2px solid var(--line); box-shadow: inset 0 6px 24px rgba(0,0,0,.6); }
+  .stick.on { border-color: var(--accent); }
+  .stick .knob { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px;
+    border-radius: 50%; background: linear-gradient(160deg, #5b9bff, #2563eb); pointer-events: none;
+    box-shadow: 0 8px 20px rgba(37,99,235,.5), inset 0 2px 0 rgba(255,255,255,.25); transition: transform .12s ease-out; }
+  .stick.on .knob { transition: none; }
+  .stick .h { position: absolute; color: #5b6478; font-size: 13px; font-weight: 800; pointer-events: none; }
+  .stick .h.u { top: 8px; left: 50%; transform: translateX(-50%); }
+  .stick .h.d { bottom: 8px; left: 50%; transform: translateX(-50%); }
+  .stick .h.l { left: 10px; top: 50%; transform: translateY(-50%); }
+  .stick .h.r { right: 10px; top: 50%; transform: translateY(-50%); }
+  .padinfo { min-width: 0; }
+  .padinfo .who { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .padinfo .who b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .padinfo .pick button { padding: 4px 10px; font-size: 13px; border-radius: 99px; }
+  .padinfo .pick button.on { background: var(--accent); border-color: var(--accent); }
+  .gauge { display: flex; align-items: baseline; gap: 6px; }
+  .gauge b { font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; font-weight: 900; }
+  .gauge span { color: var(--dim); font-size: 13px; }
+  .sbar { height: 8px; background: #222836; border-radius: 99px; overflow: hidden; margin: 4px 0 10px; }
+  .sbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .plane { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px; }
+  .plane i { height: 14px; border-radius: 4px; background: #222836; }
+  .plane i.on { background: var(--accent2); }
+  .padinfo .stop { width: 100%; padding: 10px; }
+  .padtip { color: var(--dim); font-size: 12px; margin-top: 6px; }
+
+  @media (max-width: 700px) {
+    .car .drive { display: none; }       /* the thumbstick drives on phones */
+    .dock .in button { padding: 10px 6px; font-size: 14px; }
+    .pad { gap: 14px; }
+    .stick { width: 160px; height: 160px; }
+  }
 
   #count { position: fixed; inset: 0; display: none; place-items: center; pointer-events: none;
     font-size: 160px; font-weight: 900; color: #facc15; text-shadow: 0 10px 40px rgba(0,0,0,.6); }
@@ -113,6 +153,20 @@
 </main>
 
 <div class="dock" id="dock">
+  <div class="pad">
+    <div class="stick" id="stick" aria-label="Thumbstick: up/down for speed, left/right for lane">
+      <span class="h u">▲</span><span class="h d">▼</span><span class="h l">◀</span><span class="h r">▶</span>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="padinfo">
+      <div class="who"><b id="padName"></b><span class="pick" id="padPick"></span></div>
+      <div class="gauge"><b id="padSpeed">0</b><span>mm/s</span></div>
+      <div class="sbar"><i id="padBar"></i></div>
+      <div class="plane" id="padLane"><i></i><i></i><i></i><i></i></div>
+      <button class="danger stop" id="padStop">■ STOP</button>
+      <div class="padtip">Push up to speed up, down to slow. Flick left or right to change lanes.</div>
+    </div>
+  </div>
   <div class="in">
     <button id="connect2">+ Car</button>
     <button class="primary" id="race">🏁 Start Race</button>
@@ -249,6 +303,7 @@ class Car {
     el.innerHTML = `
       <div class="head"><span class="name"></span><span class="batt"></span></div>
       <div class="off">Off track — put the car back on the track.</div>
+      <div class="drive">
       <div class="label">Speed <b class="spdv"></b></div>
       <input type="range" min="0" max="${MAX_SPEED}" step="50" class="spd" aria-label="Speed">
       <div class="trio">
@@ -261,6 +316,7 @@ class Car {
         <button data-act="left" aria-label="Lane left">←</button>
         <div class="strip">${LANES.map((_, i) => `<button data-lane="${i}" aria-label="Lane ${i + 1}"></button>`).join('')}</div>
         <button data-act="right" aria-label="Lane right">→</button>
+      </div>
       </div>
       <div class="label">Lights</div>
       <div class="colors">${COLORS.map((c, i) => `<button data-color="${i}" style="background:${c[0]}" aria-label="Color ${i + 1}"></button>`).join('')}</div>
@@ -301,6 +357,7 @@ class Car {
     q('.last').textContent = fmt(this.lastLap);
     q('.best').textContent = fmt(this.bestLap);
     this.el.classList.toggle('active', i === active && cars.length > 1);
+    if (i === active) renderPad();
   }
 }
 
@@ -310,7 +367,87 @@ function renderAll() {
   cars.forEach(c => { box.appendChild(c.el || c.build()); c.render(); });
   $('#empty').style.display = cars.length ? 'none' : 'block';
   $('#dock').style.display = cars.length ? 'block' : 'none';
+  document.body.classList.toggle('driving', cars.length > 0);
+  renderPad();
 }
+
+function selectCar(i) { active = i; cars.forEach(c => c.render()); renderPad(); }
+
+// ---- thumbstick drive pad ----
+function renderPad() {
+  const c = cars[active];
+  if (!c) return;
+  $('#padName').textContent = `${active + 1}. ${c.name}`;
+  $('#padSpeed').textContent = c.speed;
+  $('#padBar').style.width = (c.speed / MAX_SPEED * 100) + '%';
+  $('#padLane').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i === c.lane));
+  const pick = $('#padPick');
+  const want = cars.length > 1 ? cars.length : 0;
+  if (pick.childElementCount !== want) {
+    pick.innerHTML = cars.length > 1 ? cars.map((_, i) => `<button data-i="${i}">${i + 1}</button>`).join(' ') : '';
+    pick.querySelectorAll('button').forEach(b => b.onclick = () => selectCar(+b.dataset.i));
+  }
+  pick.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === active));
+}
+
+const stick = $('#stick'), knob = $('#knob');
+const ACCEL = 900;          // mm/s gained per second at full push
+let sx = 0, sy = 0, dragging = false, laneLatch = false, fspeed = 0, lastSend = 0, lastT = 0;
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
+
+function stickMove(e) {
+  const r = stick.getBoundingClientRect();
+  const R = r.width / 2, max = R - 38;
+  let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+  const d = Math.hypot(dx, dy);
+  if (d > max) { dx *= max / d; dy *= max / d; }
+  knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  sx = dx / max; sy = -dy / max;
+  // lane change: one flick = one lane
+  const c = cars[active];
+  if (!c) return;
+  if (!laneLatch && Math.abs(sx) > 0.6 && Math.abs(sx) > Math.abs(sy)) {
+    laneLatch = true;
+    const before = c.lane;
+    c.setLane(c.lane + Math.sign(sx));
+    if (c.lane !== before) buzz(15);
+  } else if (Math.abs(sx) < 0.3) laneLatch = false;
+}
+function stickEnd() {
+  dragging = false; sx = sy = 0; laneLatch = false;
+  stick.classList.remove('on');
+  knob.style.transform = '';
+}
+stick.addEventListener('pointerdown', e => {
+  if (!cars[active]) return;
+  dragging = true; fspeed = cars[active].speed;
+  stick.classList.add('on');
+  stick.setPointerCapture(e.pointerId);
+  stickMove(e);
+  e.preventDefault();
+});
+stick.addEventListener('pointermove', e => { if (dragging) stickMove(e); });
+stick.addEventListener('pointerup', stickEnd);
+stick.addEventListener('pointercancel', stickEnd);
+
+// speed follows how far the stick is pushed up or down; releasing holds the speed
+function tick(t) {
+  const dt = Math.min(0.1, (t - lastT) / 1000 || 0);
+  lastT = t;
+  const c = cars[active];
+  if (c && dragging && Math.abs(sy) > 0.15) {
+    fspeed = Math.max(0, Math.min(MAX_SPEED, fspeed + sy * ACCEL * dt));
+    const target = Math.round(fspeed / 10) * 10;
+    if (target !== c.speed && t - lastSend > 80) {
+      if ((target === 0 || target === MAX_SPEED) && c.speed !== target) buzz(25);
+      c.setSpeed(target);
+      lastSend = t;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$('#padStop').onclick = () => { const c = cars[active]; if (c) { c.setSpeed(0); fspeed = 0; buzz(40); } };
 
 async function connect() {
   try {
